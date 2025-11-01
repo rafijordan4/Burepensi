@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Editor - Acido</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .header .domain {
+            color: #a78bfa;
+            font-size: 0.9rem;
+        }
+
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        @media (min-width: 768px) {
+            .editor-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .editor-section {
+            background: rgba(0, 0, 0, 0.6);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .editor-section:last-child {
+            border-right: none;
+        }
+
+        .section-header {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px 15px;
+            color: #a78bfa;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .editor-wrapper {
+            position: relative;
+            height: 400px;
+            overflow: auto;
+        }
+
+        .editor-wrapper::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        .editor-wrapper::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .editor-wrapper::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+        }
+
+        .editor-wrapper::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        textarea {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            color: #fff;
+            border: none;
+            outline: none;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: none;
+        }
+
+        .preview-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #fff;
+        }
+
+        .toolbar {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.6);
+        }
+
+        .info-box {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+            color: #fff;
+            text-align: center;
+        }
+
+        .info-box p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .info-box .highlight {
+            color: #a78bfa;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.2rem;
+            }
+
+            .editor-wrapper {
+                height: 300px;
+            }
+
+            textarea {
+                font-size: 12px;
+            }
+
+            .btn {
+                padding: 8px 15px;
+                font-size: 12px;
+            }
+        }
+
+        .line-numbers {
+            position: absolute;
+            left: 0;
+            top: 0;
+            padding: 15px 10px;
+            color: rgba(255, 255, 255, 0.3);
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            user-select: none;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>💻 Code Editor Online</h1>
+                <span class="domain">http://mycode.acido.com/</span>
+            </div>
+        </div>
+
+        <div class="editor-container">
+            <div class="editor-section">
+                <div class="section-header">
+                    <span>📝 HTML Editor</span>
+                </div>
+                <div class="editor-wrapper">
+                    <textarea id="htmlEditor" placeholder="Tulis kode HTML di sini..."><!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello World</title>
+</head>
+<body>
+    <h1>Hello World!</h1>
+    <p>Selamat datang di code editor online</p>
+</body>
+</html></textarea>
+                </div>
+            </div>
+
+            <div class="editor-section">
+                <div class="section-header">
+                    <span>🎨 CSS Editor</span>
+                </div>
+                <div class="editor-wrapper">
+                    <textarea id="cssEditor" placeholder="Tulis kode CSS di sini...">body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    padding: 20px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+p {
+    font-size: 1.2rem;
+}</textarea>
+                </div>
+            </div>
+
+            <div class="editor-section">
+                <div class="section-header">
+                    <span>⚡ JavaScript Editor</span>
+                </div>
+                <div class="editor-wrapper">
+                    <textarea id="jsEditor" placeholder="Tulis kode JavaScript di sini...">// Contoh JavaScript
+console.log('Hello from JavaScript!');
+
+// Tambahkan interaksi
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Page loaded!');
+});</textarea>
+                </div>
+            </div>
+
+            <div class="editor-section">
+                <div class="section-header">
+                    <span>👁️ Preview</span>
+                </div>
+                <div class="editor-wrapper">
+                    <iframe id="preview" class="preview-frame"></iframe>
+                </div>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <button class="btn" onclick="runCode()">▶️ Run Code</button>
+            <button class="btn-secondary btn" onclick="clearAll()">🗑️ Clear All</button>
+            <button class="btn-success btn" onclick="downloadCode()">💾 Download</button>
+        </div>
+
+        <div class="info-box">
+            <p>✨ <span class="highlight">Code Editor Online</span> - Tulis, Edit, dan Preview kode HTML, CSS, dan JavaScript</p>
+            <p>📱 Responsive design - Bisa digunakan di HP dan Desktop</p>
+            <p>🌐 Domain: <span class="highlight">http://mycode.acido.com/</span></p>
+        </div>
+    </div>
+
+    <script>
+        const htmlEditor = document.getElementById('htmlEditor');
+        const cssEditor = document.getElementById('cssEditor');
+        const jsEditor = document.getElementById('jsEditor');
+        const preview = document.getElementById('preview');
+
+        // Auto-run on load
+        window.addEventListener('load', function() {
+            runCode();
+        });
+
+        // Auto-run on input (with debounce)
+        let timeout;
+        [htmlEditor, cssEditor, jsEditor].forEach(editor => {
+            editor.addEventListener('input', function() {
+                clearTimeout(timeout);
+                timeout = setTimeout(runCode, 1000);
+            });
+        });
+
+        function runCode() {
+            const html = htmlEditor.value;
+            const css = '<style>' + cssEditor.value + '</style>';
+            const js = '<script>' + jsEditor.value + '<\/script>';
+            
+            const code = html + css + js;
+            
+            const previewDoc = preview.contentDocument || preview.contentWindow.document;
+            previewDoc.open();
+            previewDoc.write(code);
+            previewDoc.close();
+        }
+
+        function clearAll() {
+            if (confirm('Hapus semua kode?')) {
+                htmlEditor.value = '';
+                cssEditor.value = '';
+                jsEditor.value = '';
+                runCode();
+            }
+        }
+
+        function downloadCode() {
+            const html = htmlEditor.value;
+            const css = '<style>\n' + cssEditor.value + '\n</style>';
+            const js = '<script>\n' + jsEditor.value + '\n<\/script>';
+            
+            const fullCode = html.replace('</head>', css + '\n</head>').replace('</body>', js + '\n</body>');
+            
+            const blob = new Blob([fullCode], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'mycode.html';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Tab support in textarea
+        [htmlEditor, cssEditor, jsEditor].forEach(editor => {
+            editor.addEventListener('keydown', function(e) {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const start = this.selectionStart;
+                    const end = this.selectionEnd;
+                    this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
+                    this.selectionStart = this.selectionEnd = start + 4;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
